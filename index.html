@@ -255,6 +255,9 @@ footer{width:min(1100px,calc(100% - 28px));margin:-26px auto 40px}
           <span class="hint">When enabled: count 15, delay 1-2, payload size 5-10.</span></div>
         <div class="field"><label for="mtu">MTU</label><input id="mtu" class="mono" inputmode="numeric" value="1280"></div>
         <div class="field"><label for="keep">Keep alive</label><input id="keep" class="mono" inputmode="numeric" value="5"></div>
+        <div class="field full"><span class="lbl">Skip certificate check (unsafe)</span>
+          <div class="toggle-row"><button class="toggle" id="insecureToggle" type="button" role="switch" aria-checked="false"><span></span></button><span class="hint">Leave off. Turn on only if MahsaNG cannot connect; the connection can then be intercepted.</span></div>
+        </div>
       </div>
     </div>
   </section>
@@ -367,7 +370,7 @@ window.MIHOMO_MASQUE_TEMPLATE_MOBILE_ITEM = `  {
       {
         "tag": "socks",
         "port": 10808,
-        "listen": "0.0.0.0",
+        "listen": "127.0.0.1",
         "protocol": "mixed",
         "sniffing": {
           "enabled": false,
@@ -476,9 +479,9 @@ window.CLASH_TEMPLATE = `__HEADER__
 
 # Basic settings
 mode: rule
-allow-lan: true
+allow-lan: false
 mixed-port: 7890
-bind-address: '*'
+bind-address: '127.0.0.1'
 ipv6: __GLOBAL_IPV6__
 unified-delay: true
 tcp-concurrent: true
@@ -532,7 +535,7 @@ tun:
 dns:
   enable: true
   ipv6: __DNS_IPV6__
-  listen: 0.0.0.0:1053
+  listen: 127.0.0.1:1053
   __DNS_ENHANCED_MODE__
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter:
@@ -1117,7 +1120,7 @@ __NODES__
   ];
 
   /* ======================= STATE / HELPERS ======================= */
-  let client = "phone", os = "android", l4 = false, fragment = false, withV6 = true, outText = "", outExt = "json", keyMeta = {};
+  let client = "phone", os = "android", l4 = false, fragment = false, insecure = false, withV6 = true, outText = "", outExt = "json", keyMeta = {};
 
   const pemBody = (v = "") => String(v).replace(/-----(BEGIN|END)[^-]*-----/g, "").replace(/\s/g, "");
   const enc = (v) => encodeURIComponent(String(v)).replace(/%2C/gi, ",");
@@ -1383,7 +1386,7 @@ __NODES__
     }
 
     if (client === "rocket") {
-      const params = [["publicKey", k.pub], ["privateKey", k.priv], ["ip", k.v4], ["dns", dnsVal], ["sni", sni], ["h2", "1"], ["flag", "CDN"]];
+      const params = [["publicKey", k.pub], ["privateKey", k.priv], ["ip", k.v4], ["dns", dnsVal], ["sni", sni], ...(mode === "h2" ? [["h2", "1"]] : []), ["flag", "CDN"]];
       const paramsOf = (i) => params.map(([a, b]) => `${a}=${enc(a === "sni" ? sniOf(i) : b)}`).join("&");
       const name = $("nodeName").value.trim() || "WARP-MASQUE";
       const text = nodes.map((n, i) => `masque://${n.server.includes(":") ? `[${n.server}]` : n.server}:${n.port}?${paramsOf(i)}#${enc(name)}`).join("\n");
@@ -1442,7 +1445,7 @@ __NODES__
       const hostOf = (n) => (n.server.includes(":") ? `[${n.server}]` : n.server);
       if ($("mahsaFmt").value === "link") {
         const links = nodes.map((n, i) => {
-          const q = [["transport", mode], ["address", address.join(",")], ["mtu", mtu], ["remoteDNS", first], ["sni", sniOf(i)], ["insecure", 1], ["keepalive", keep]];
+          const q = [["transport", mode], ["address", address.join(",")], ["mtu", mtu], ["remoteDNS", first], ["sni", sniOf(i)], ["insecure", insecure ? 1 : 0], ["keepalive", keep]];
           if (noise) q.push(["wnoise", noise], ["wnoisecount", "15"], ["wnoisedelay", "1-2"], ["wpayloadsize", "5-10"]);
           return `masque://${encodeURIComponent(raw)}@${hostOf(n)}:${n.port}?${q.map(([a, b]) => a + "=" + encodeURIComponent(b)).join("&")}#${encodeURIComponent(tag(n))}`;
         });
@@ -1460,7 +1463,7 @@ __NODES__
           ],
           log: { access: "none", loglevel: "warning" },
           outbounds: [
-            { protocol: "masque", settings: st, streamSettings: { network: "tcp", security: "tls", tlsSettings: { allowInsecure: true, alpn: [mode], serverName: sniOf(i), show: false } }, tag: "proxy" },
+            { protocol: "masque", settings: st, streamSettings: { network: "tcp", security: "tls", tlsSettings: { allowInsecure: insecure, alpn: [mode], serverName: sniOf(i), show: false } }, tag: "proxy" },
             { protocol: "freedom", settings: {}, tag: "direct" },
             { protocol: "blackhole", settings: { response: { type: "http" } }, tag: "block" }
           ],
@@ -1698,6 +1701,7 @@ __NODES__
   function setToggle(btn, on) { btn.classList.toggle("on", on); btn.setAttribute("aria-checked", String(on)); }
   $("v6Toggle").addEventListener("click", () => { withV6 = !withV6; setToggle($("v6Toggle"), withV6); generate(); });
   $("l4Toggle").addEventListener("click", () => { l4 = !l4; setToggle($("l4Toggle"), l4); generate(); });
+  $("insecureToggle").addEventListener("click", () => { insecure = !insecure; setToggle($("insecureToggle"), insecure); generate(); });
   $("fragToggle").addEventListener("click", () => { fragment = !fragment; setToggle($("fragToggle"), fragment); generate(); });
 
   // Client picker: OS tabs (Windows / Android / iOS) + only the clients of the selected OS
