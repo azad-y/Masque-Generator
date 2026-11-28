@@ -168,7 +168,6 @@ footer{width:min(1100px,calc(100% - 28px));margin:-26px auto 40px}
     <div class="fallback" id="fallbackBox" hidden>
       <span>Key generation failed. Use this link to generate a key:</span>
       <a class="btn primary" id="fallbackBtn" href="https://masque-generator.configwireguard.workers.dev/" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg><span>Generate key here</span></a>
-      <button class="btn" id="importNowBtn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span class="bt">Import Key Now</span></button>
     </div>
     <div class="grid2" style="margin-top:16px">
       <div class="field full"><label for="privKey">Private key (base64)</label><textarea id="privKey" spellcheck="false" placeholder="MHcCAQEE..."></textarea></div>
@@ -211,6 +210,9 @@ footer{width:min(1100px,calc(100% - 28px));margin:-26px auto 40px}
         <span class="hint">Applies to Clash and v2rayNG / Happ / Streisand. Local sites go direct.</span>
       </div>
       <div class="field full"><label for="endpoint">Endpoint</label><select id="endpoint"></select></div>
+      <div class="field full"><span class="lbl">Third-party endpoints</span>
+        <div class="toggle-row"><button class="toggle" id="tpToggle" type="button" role="switch" aria-checked="false"><span></span></button><span class="hint">Off: Cloudflare endpoints only. Third-party servers can see your IP and connection times.</span></div>
+      </div>
       <div class="field"><label for="port">Port</label><select id="port"></select></div>
       <div class="field"><label for="sni">SNI masking</label><select id="sni"></select></div>
       <div class="field"><label for="dns">DNS</label><select id="dns"></select></div>
@@ -576,58 +578,11 @@ dns:
     - 223.5.5.5
     - 119.29.29.29
 
-# External resources
-proxy-providers:
-  VPNGATE-CHAIN:
-    type: http
-    url: "https://raw.githubusercontent.com/wanwushequ/VG2C/main/vpngate.yaml"
-    path: "./providers/vpngate-chain.yaml"
-    proxy: "Endpoint-Auto"
-    interval: 1800
-    size-limit: 1048576
-    health-check: {enable: true, url: __LATENCY_TEST_URL__, interval: 300, timeout: 6000, lazy: true}
-    override:
-      additional-prefix: "Front-Endpoint → "
-      dialer-proxy: "Front-Endpoint"
-  VPNGATE-CHAIN-AUTO:
-    type: http
-    url: "https://raw.githubusercontent.com/wanwushequ/VG2C/main/vpngate.yaml"
-    path: "./providers/vpngate-chain-auto.yaml"
-    proxy: "Endpoint-Auto"
-    interval: 1800
-    size-limit: 1048576
-    health-check: {enable: true, url: __LATENCY_TEST_URL__, interval: 300, timeout: 6000, lazy: true}
-    override:
-      additional-prefix: "Auto UN | "
-      dialer-proxy: "Front-Endpoint"	  
-  VPNGATE-CHAIN-JP:
-    type: http
-    url: "https://raw.githubusercontent.com/wanwushequ/VG2C/main/vpngate-jp.yaml"
-    path: "./providers/vpngate-chain-jp.yaml"
-    proxy: "Endpoint-Auto"
-    interval: 1800
-    size-limit: 1048576
-    health-check: {enable: true, url: __LATENCY_TEST_URL__, interval: 300, timeout: 6000, lazy: true}
-    override:
-      additional-prefix: "Auto JP | "
-      dialer-proxy: "Front-Endpoint"
-  VPNGATE-CHAIN-KR:
-    type: http
-    url: "https://raw.githubusercontent.com/wanwushequ/VG2C/main/vpngate-kr.yaml"
-    path: "./providers/vpngate-chain-kr.yaml"
-    proxy: "Endpoint-Auto"
-    interval: 1800
-    size-limit: 1048576
-    health-check: {enable: true, url: __LATENCY_TEST_URL__, interval: 300, timeout: 6000, lazy: true}
-    override:
-      additional-prefix: "Auto KR | "
-      dialer-proxy: "Front-Endpoint"
-
 # Proxy groups
 proxy-groups:
   - name: Proxy-Select
     type: select
-    proxies: [Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
     icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Rocket.png"
   - name: Endpoint-Manual
     type: select
@@ -646,49 +601,6 @@ proxy-groups:
     interval: __LATENCY_INTERVAL__
     proxies: __MASQUE_PROXIES__
     icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Proxy.png"
-  - name: Front-Endpoint
-    type: select
-    proxies: __MASQUE_PROXIES__
-    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Star.png"  
-  - name: Chain-Proxy
-    type: select
-    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Back.png"
-    proxies:
-      - "Front-Endpoint → 🇺🇳 Any"
-      - "Front-Endpoint → 🇰🇷 South Korea"
-      - "Front-Endpoint → 🇯🇵 Japan"
-    use:
-      - "VPNGATE-CHAIN"
-  - name: "Front-Endpoint → 🇺🇳 Any"
-    type: url-test
-    hidden: true
-    url: __LATENCY_TEST_URL__
-    interval: __LATENCY_INTERVAL__
-    tolerance: __LATENCY_TOLERANCE__
-    lazy: true
-    max-failed-times: 2
-    use:
-      - "VPNGATE-CHAIN-AUTO"
-  - name: "Front-Endpoint → 🇯🇵 Japan"
-    type: url-test
-    hidden: true
-    url: __LATENCY_TEST_URL__
-    interval: __LATENCY_INTERVAL__
-    tolerance: __LATENCY_TOLERANCE__
-    lazy: true
-    max-failed-times: 2
-    use:
-      - "VPNGATE-CHAIN-JP"
-  - name: "Front-Endpoint → 🇰🇷 South Korea"
-    type: url-test
-    hidden: true
-    url: __LATENCY_TEST_URL__
-    interval: __LATENCY_INTERVAL__
-    tolerance: __LATENCY_TOLERANCE__
-    lazy: true
-    max-failed-times: 2
-    use:
-      - "VPNGATE-CHAIN-KR"
   - name: My-Subscription
     type: select
     proxies: __EXIT_PROXIES__
@@ -701,57 +613,57 @@ proxy-groups:
   - name: AI
     type: select
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/ChatGPT.png
-    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
 
   - name: Foreign-Streaming
     type: select
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/TikTok.png
-    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
 
   - name: Domestic-Streaming
     type: select
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/bilibili.png
-    proxies: [Domestic-Direct, Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Domestic-Direct, Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
 
   - name: Social-Media
     type: select
     icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Twitter.png"
-    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
 
   - name: Telegram
     type: select
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Telegram.png
-    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
 
   - name: Google
     type: select
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Google_Search.png
-    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
 
   - name: Microsoft
     type: select
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Microsoft.png
-    proxies: [Domestic-Direct, Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Domestic-Direct, Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
 
   - name: Apple
     type: select
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png
-    proxies: [Domestic-Direct, Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Domestic-Direct, Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
 
   - name: Acceleration
     type: select
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Cloudflare.png
-    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
 
   - name: Gaming
     type: select
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Game.png
-    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
 
   - name: Foreign-Sites
     type: select
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png
-    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, DIRECT]
+    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, DIRECT]
 
   - name: Domestic-Direct
     type: select
@@ -764,7 +676,7 @@ proxy-groups:
   - name: Final-Match
     type: select
     icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Final.png
-    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, Chain-Proxy, My-Subscription, My-Chain, Domestic-Direct, DIRECT]
+    proxies: [Proxy-Select, Endpoint-Manual, Endpoint-Auto, Endpoint-Failover, My-Subscription, My-Chain, Domestic-Direct, DIRECT]
 
 # MRS
 rule-anchor:
@@ -1120,7 +1032,7 @@ __NODES__
   ];
 
   /* ======================= STATE / HELPERS ======================= */
-  let client = "phone", os = "android", l4 = false, fragment = false, insecure = false, withV6 = true, outText = "", outExt = "json", keyMeta = {};
+  let client = "phone", os = "android", l4 = false, fragment = false, insecure = false, thirdParty = false, withV6 = true, outText = "", outExt = "json", keyMeta = {};
 
   const pemBody = (v = "") => String(v).replace(/-----(BEGIN|END)[^-]*-----/g, "").replace(/\s/g, "");
   const enc = (v) => encodeURIComponent(String(v)).replace(/%2C/gi, ",");
@@ -1272,6 +1184,16 @@ __NODES__
     return rndCache[key].map((x) => ({ ...x, suffix: SUFFIX }));
   }
 
+  const isOfficial = (prefix) => /^Official/.test(prefix);
+  // Endpoint values that only make sense with third-party servers ("all2" is "all3" plus third-party hosts)
+  const TP_VALUES = new Set(["all2", ...SINGLES.filter((x) => !isOfficial(x[2])).map((x) => x[0])]);
+  function showThirdParty() {
+    const ep = $("endpoint");
+    [...ep.options].forEach((o) => { o.disabled = !thirdParty && TP_VALUES.has(o.value); });
+    ep.nextElementSibling.querySelectorAll(".dd-item").forEach((d, i) => { d.hidden = ep.options[i].disabled; });
+    if (!thirdParty && TP_VALUES.has(ep.value)) { ep.value = "rnd4"; ep.dispatchEvent(new Event("change")); }
+  }
+
   function nodesForSelection() {
     const ep = $("endpoint").value, portSel = $("port").value, n = getCount();
     if (RAND[ep]) return randomNodes(ep, portSel, n);
@@ -1279,7 +1201,7 @@ __NODES__
     const ranged = (server, prefix) => (portSel === "random" ? PORTS : [portSel]).forEach((port) => all.push({ server, port, prefix }));
     if (COMBINED[ep]) {
       COMBINED[ep].ranged.forEach(([s, p]) => ranged(s, p));
-      COMBINED[ep].fixed.forEach((x) => all.push({ ...x }));
+      COMBINED[ep].fixed.filter((x) => thirdParty || isOfficial(x.prefix)).forEach((x) => all.push({ ...x }));
     } else {
       const row = SINGLES.find((x) => x[0] === ep);
       ranged(ep, row ? row[2] : "MASQUE");
@@ -1564,7 +1486,6 @@ __NODES__
     keyMeta = { id: cfg.id, license: cfg.license };
     $("pubKey").value = pemBody(cfg.endpoint_pub_key);
     $("ipv4").value = String(cfg.ipv4); $("ipv6").value = cfg.ipv6 ? String(cfg.ipv6) : "";
-    savePub($("pubKey").value);
     $("keyStatus").className = "status ok";
     $("keyStatus").textContent = `✓ Key loaded ${label}. Account id: ${cfg.id || "n/a"}`;
   }
@@ -1607,65 +1528,6 @@ __NODES__
     finally { btn.classList.remove("loading"); btn.disabled = false; generate(); }
   });
 
-  /* ---- Import Key Now: pick a key from the public list ---- */
-  const LIST_URL = "https://masque.configwireguard1.workers.dev/api/list";
-  // Optional: put the (shared) WARP endpoint public key here if you know it, so the list import works on first use
-  const DEFAULT_PUB = "";
-  let listCache = null;
-  const listUsed = new Set();
-  function savePub(v) { try { const b = pemBody(v); if (b) localStorage.setItem("masque_pub", b); } catch (_) {} }
-  function cachedPub() { try { return localStorage.getItem("masque_pub") || ""; } catch (_) { return ""; } }
-
-  async function importFromList() {
-    if (!listCache) {
-      const r = await fetch(LIST_URL, { method: "GET", credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(30000) });
-      if (!r.ok) throw new Error("list API returned HTTP " + r.status);
-      let d; try { d = await r.json(); } catch (_) { throw new Error("list API did not return JSON"); }
-      const arr = Array.isArray(d) ? d : (d && d.keys);
-      const seen = new Set();
-      listCache = (arr || []).filter((x) => {
-        if (!x || !(x.private_key_raw || x.private_key) || !x.address) return false;
-        const id = x.id || x.private_key_raw || x.private_key;
-        if (seen.has(id)) return false;
-        seen.add(id); return true;
-      });
-      if (!listCache.length) { listCache = null; throw new Error("the list is empty"); }
-    }
-    let free = listCache.map((_, i) => i).filter((i) => !listUsed.has(i));
-    if (!free.length) { listUsed.clear(); free = listCache.map((_, i) => i); }
-    const idx = free[rint(0, free.length - 1)];
-    listUsed.add(idx);
-    const k = listCache[idx];
-
-    const addrs = String(k.address).split(",").map((x) => x.trim().replace(/\/\d+$/, "")).filter(Boolean);
-    const v4 = addrs.find((a) => !a.includes(":")), v6 = addrs.find((a) => a.includes(":"));
-    if (!v4) throw new Error("the chosen entry has no IPv4 address");
-
-    // The list does not always carry the endpoint public key: use the one in the response, the field, or the last one seen
-    const pub = pemBody(k.endpoint_pub_key || k.endpoint_public_key || "") || pemBody($("pubKey").value) || cachedPub() || pemBody(DEFAULT_PUB);
-    if (!pub) throw new Error("the list has no endpoint public key. Generate or import one key first (it is remembered afterwards) or paste it into the Endpoint public key field");
-
-    $("privKey").value = pemBody(k.private_key_raw || k.private_key);
-    keyMeta = { id: k.id, license: k.license };
-    $("pubKey").value = pub; savePub(pub);
-    $("ipv4").value = v4; $("ipv6").value = v6 || "";
-    $("keyStatus").className = "status ok";
-    $("keyStatus").textContent = `✓ Key imported from the list (#${idx + 1} of ${listCache.length}). Press again for a different one.`;
-  }
-
-  $("importNowBtn").addEventListener("click", async () => {
-    const btn = $("importNowBtn"); btn.classList.add("loading"); btn.disabled = true;
-    Object.keys(rndCache).forEach((k) => delete rndCache[k]);
-    $("keyStatus").className = "status"; $("keyStatus").textContent = "Loading a key from the list ...";
-    try { await importFromList(); }
-    catch (err) {
-      listCache = null;
-      const m = err && err.name === "TypeError" ? "network or CORS error (the list API must send Access-Control-Allow-Origin)" : (err && err.message || err);
-      $("keyStatus").className = "status err"; $("keyStatus").textContent = "✗ " + m;
-    }
-    finally { btn.classList.remove("loading"); btn.disabled = false; generate(); }
-  });
-
   // Manual fallback: paste the JSON that an API link shows in the browser
   $("pasteBox").addEventListener("input", () => {
     const t = $("pasteBox").value.trim(); if (!t) return;
@@ -1694,7 +1556,7 @@ __NODES__
       const c = JSON.parse(await f.text());
       const miss = ["private_key", "endpoint_pub_key", "ipv4"].filter((x) => !c[x]);
       if (miss.length) throw new Error("Missing required fields: " + miss.join(", "));
-      $("privKey").value = String(c.private_key).trim(); keyMeta = { id: c.id, license: c.license }; $("pubKey").value = pemBody(c.endpoint_pub_key); savePub(c.endpoint_pub_key);
+      $("privKey").value = String(c.private_key).trim(); keyMeta = { id: c.id, license: c.license }; $("pubKey").value = pemBody(c.endpoint_pub_key);
       $("ipv4").value = String(c.ipv4); $("ipv6").value = c.ipv6 ? String(c.ipv6) : "";
       $("keyStatus").className = "status ok"; $("keyStatus").textContent = "✓ Imported " + f.name;
     } catch (err) {
@@ -1714,6 +1576,7 @@ __NODES__
   $("v6Toggle").addEventListener("click", () => { withV6 = !withV6; setToggle($("v6Toggle"), withV6); generate(); });
   $("l4Toggle").addEventListener("click", () => { l4 = !l4; setToggle($("l4Toggle"), l4); generate(); });
   $("insecureToggle").addEventListener("click", () => { insecure = !insecure; setToggle($("insecureToggle"), insecure); generate(); });
+  $("tpToggle").addEventListener("click", () => { thirdParty = !thirdParty; setToggle($("tpToggle"), thirdParty); showThirdParty(); generate(); });
   $("fragToggle").addEventListener("click", () => { fragment = !fragment; setToggle($("fragToggle"), fragment); generate(); });
 
   // Client picker: OS tabs (Windows / Android / iOS) + only the clients of the selected OS
@@ -1868,6 +1731,7 @@ __NODES__
     show("android");
   })();
 
+  showThirdParty();
   setOS("android");
   renderChips(); generate();
 })();
