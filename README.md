@@ -16,7 +16,7 @@
 
 <br>
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_Tool-d4d4d8?style=for-the-badge&logo=githubpages&logoColor=black)](https://darknessshade.github.io/Masque-Generator/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_Tool-d4d4d8?style=for-the-badge&logo=githubpages&logoColor=black)](https://azad-y.github.io/Masque-Generator/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 [![Telegram](https://img.shields.io/badge/Telegram-ConfigWireguard-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/ConfigWireguard)
 
@@ -62,7 +62,7 @@
 
 No terminal, no manual JSON editing, no key conversion: open the page, press a button, paste the result into your client.
 
-> 🔗 **Live tool:** https://darknessshade.github.io/Masque-Generator/
+> 🔗 **Live tool:** https://azad-y.github.io/Masque-Generator/
 
 <img src="https://github.com/DarknessShade/DarknessShade/blob/main/Image/divider.png?raw=true" width="100%" alt="divider">
 
@@ -101,7 +101,7 @@ This tool takes a WARP MASQUE account and wraps it into **Xray-core outbounds** 
 
 ## ⚡ Quick Start
 
-1. Open **https://darknessshade.github.io/Masque-Generator/**
+1. Open **https://azad-y.github.io/Masque-Generator/**
 2. Press **Generate new key**.
 3. Pick your **client** and tweak settings (defaults work fine).
 4. Press **Copy** or **Download**.
@@ -280,7 +280,7 @@ The whole project is one static file, so hosting is trivial.
 
 ```bash
 # 1. Clone
-git clone https://github.com/DarknessShade/Masque-Generator.git
+git clone https://github.com/azad-y/Masque-Generator.git
 cd Masque-Generator
 
 # 2. Serve it (any static server works)
@@ -409,7 +409,7 @@ Released under the **[MIT License](LICENSE)**. © 2026 DarknessShade.
 
 بدون ترمینال، بدون ویرایش دستی JSON، بدون تبدیل کلید: صفحه را باز کنید، یک دکمه بزنید، نتیجه را در کلاینت‌تان وارد کنید.
 
-> 🔗 **ابزار آنلاین:** https://darknessshade.github.io/Masque-Generator/
+> 🔗 **ابزار آنلاین:** https://azad-y.github.io/Masque-Generator/
 
 </div>
 
@@ -460,7 +460,7 @@ Released under the **[MIT License](LICENSE)**. © 2026 DarknessShade.
 
 ## ⚡ شروع سریع
 
-۱. صفحه **https://darknessshade.github.io/Masque-Generator/** را باز کنید.
+۱. صفحه **https://azad-y.github.io/Masque-Generator/** را باز کنید.
 
 ۲. روی **Generate new key** بزنید.
 
@@ -677,7 +677,7 @@ https://cloudflare.com/cdn-cgi/trace
 
 ```bash
 # 1. Clone
-git clone https://github.com/DarknessShade/Masque-Generator.git
+git clone https://github.com/azad-y/Masque-Generator.git
 cd Masque-Generator
 
 # 2. Serve it (any static server works)
