@@ -1322,6 +1322,18 @@ __NODES__
     if (!k.v4) missing.push("IPv4");
     if (missing.length) { setOut("", "json", "Waiting for key", true, "Missing: " + missing.join(", ") + ". Generate or import a key."); return; }
 
+    // Key fields can come from a third-party API and are written into YAML / links: accept only the expected shapes
+    k.priv = pemBody(k.priv);
+    const B64 = /^[A-Za-z0-9+\/_-]+={0,2}$/;
+    const IP4 = /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)(\/(3[0-2]|[12]?\d))?$/;
+    const IP6 = /^(?=.*:.*:)[0-9a-f:]+(\/(12[0-8]|1[01]\d|[1-9]?\d))?$/i;
+    const invalid = [];
+    if (!B64.test(k.priv)) invalid.push("private key");
+    if (!B64.test(k.pub)) invalid.push("endpoint public key");
+    if (!IP4.test(k.v4)) invalid.push("IPv4");
+    if (k.v6 && !IP6.test(k.v6)) invalid.push("IPv6");
+    if (invalid.length) { setOut("", "json", "Invalid key", true, "Invalid: " + invalid.join(", ") + ". Check the fields or generate a new key."); return; }
+
     const mode = $("mode").value, sni = $("sni").value, dnsVal = $("dns").value;
     const nodes = nodesForSelection();
     if (!nodes.length) { setOut("", "json", "No nodes", true, "No nodes for this selection. Change the endpoint or the port."); return; }
