@@ -259,7 +259,7 @@ input,textarea,pre{direction:ltr;text-align:left}
         <div class="toggle-row"><button class="toggle" id="tpToggle" type="button" role="switch" aria-checked="false"><span></span></button><span class="hint">Off: Cloudflare endpoints only. Third-party servers can see your IP and connection times.</span></div>
       </div>
         <div class="field"><span class="lbl">Include tunnel IPv6 address</span>
-        <div class="toggle-row"><button class="toggle on" id="v6Toggle" type="button" role="switch" aria-checked="true"><span></span></button><span class="hint">Turn off for an IPv4-only tunnel address</span></div>
+        <div class="toggle-row"><button class="toggle" id="v6Toggle" type="button" role="switch" aria-checked="false"><span></span></button><span class="hint">Turn on to add the tunnel IPv6 address</span></div>
       </div>
         <div class="field" id="fragField"><span class="lbl">Fragment masking</span>
         <div class="toggle-row"><button class="toggle" id="fragToggle" type="button" role="switch" aria-checked="false"><span></span></button><span class="hint">Turn off if requests fail or a "Mask" error appears</span></div>
@@ -1023,7 +1023,7 @@ __NODES__
   ];
 
   /* ======================= STATE / HELPERS ======================= */
-  let client = "phone", os = "android", l4 = false, fragment = false, insecure = false, thirdParty = false, withV6 = true, outText = "", outExt = "json", keyMeta = {};
+  let client = "phone", os = "android", l4 = false, fragment = false, insecure = false, thirdParty = false, withV6 = false, outText = "", outExt = "json", keyMeta = {};
 
   const pemBody = (v = "") => String(v).replace(/-----(BEGIN|END)[^-]*-----/g, "").replace(/\s/g, "");
   const enc = (v) => encodeURIComponent(String(v)).replace(/%2C/gi, ",");
@@ -1042,7 +1042,7 @@ __NODES__
     const g0 = document.createElement("optgroup"); g0.label = "Find and reuse";
     [["scan", "Scan | find working endpoints"], ["custom", "Custom endpoint"]].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; g0.appendChild(o); });
     ep.append(g1, g0, g2);
-    ep.value = "rnd4";
+    ep.value = "scan";
     fill($("port"), [["random", "All port combinations (default)"], ...PORTS.map((p) => [p, p === "443" ? "443 (standard port | beware of QoS throttling)" : p])]);
     fill($("sni"), SNIS);
     fill($("dns"), DNSES);
@@ -1849,7 +1849,7 @@ __NODES__
     "Third-party endpoints": "اندپوینت‌های شخص ثالث",
     "Off: Cloudflare endpoints only. Third-party servers can see your IP and connection times.": "خاموش: فقط اندپوینت‌های Cloudflare. سرورهای شخص ثالث آی‌پی و زمان اتصال شما را می‌بینند.",
     "Include tunnel IPv6 address": "افزودن آدرس IPv6 تونل",
-    "Turn off for an IPv4-only tunnel address": "برای تونل فقط IPv4 خاموش کنید",
+    "Turn on to add the tunnel IPv6 address": "برای افزودن آدرس IPv6 تونل روشن کنید",
     "Fragment masking": "ماسک فرگمنت",
     'Turn off if requests fail or a "Mask" error appears': "اگر درخواست‌ها ناموفق بود یا خطای Mask دیدید، خاموش کنید",
     "Clash options": "تنظیمات Clash",
