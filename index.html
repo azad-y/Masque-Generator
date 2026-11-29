@@ -1480,7 +1480,7 @@ __NODES__
   // Each API is called with a plain GET and returns {private_key, endpoint_pub_key, ipv4, ipv6, ...}
   async function register() {
     const start = nextIndex(), state = {}, errors = [];
-    let sent = 0;
+    let sent = 0, limited = 0;   // limited: requests refused by a rate limit
     for (let step = 0; step < APIS.length; step++) {
       const i = (start + step) % APIS.length;
       const wait = coolLeft(i);
@@ -1499,11 +1499,15 @@ __NODES__
         return;
       } catch (err) {
         state[i] = "fail"; if (/1015/.test(text)) setCool(i);
+        if (status === 429 || /1015/.test(text)) limited++;
         errors.push(`${host(APIS[i])}: ${explain(err, text, status)}`);
         renderChips(state);
       }
     }
-    throw new Error(sent ? "All APIs failed (rate limit). Wait about 5 minutes before trying again, or use the manual option below. " + errors.join(" | ") : "All APIs are cooling down after a rate limit. No request was sent. Wait a few minutes, then try again. " + errors.join(" | "));
+    const why = !sent ? "All APIs are cooling down after a rate limit. No request was sent. Wait a few minutes, then try again."
+      : limited === sent ? "All APIs are rate limited. Wait about 5 minutes before trying again, or use the manual option below."
+      : "All APIs failed. Check your internet connection and try again, or use the manual option below.";
+    throw new Error(why + " " + errors.join(" | "));
   }
 
   $("genBtn").addEventListener("click", async () => {
