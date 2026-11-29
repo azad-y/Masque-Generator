@@ -189,6 +189,15 @@ input,textarea,pre{direction:ltr;text-align:left}
         <span class="hint">H2 works over TCP. H3 needs UDP to be allowed.</span>
       </div>
       <div class="field full"><label for="endpoint">Endpoint</label><select id="endpoint"></select></div>
+      <div class="field full" id="scanField" hidden><label for="scanCount">Endpoints to test</label>
+        <select id="scanCount"><option value="20">20</option><option value="30" selected>30</option><option value="50">50</option></select>
+        <span class="hint">Import the output, run the client's latency test, and note the endpoints that respond. Then choose Custom endpoint and paste them.</span>
+        <button class="btn" id="rescanBtn" type="button">New set</button>
+      </div>
+      <div class="field full" id="customField" hidden><label for="customEp">Your endpoints</label>
+        <textarea id="customEp" spellcheck="false" placeholder="162.159.198.7:443"></textarea>
+        <span class="hint">One per line: address:port, [IPv6]:port, or a node name copied from a scan.</span>
+      </div>
     </div>
     <div class="opts" id="clashOpts" hidden>
       <div class="lbl" style="margin-bottom:8px">Clash options</div>
@@ -231,7 +240,7 @@ input,textarea,pre{direction:ltr;text-align:left}
     <details class="more">
       <summary>Advanced settings</summary>
       <div class="grid2">
-        <div class="field"><label for="count">Number of configs</label>
+        <div class="field" id="countField"><label for="count">Number of configs</label>
         <select id="count">
           <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
           <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
@@ -1030,7 +1039,9 @@ __NODES__
     Object.entries(COMBINED).forEach(([k, c]) => { const o = document.createElement("option"); o.value = k; o.textContent = c.label; g1.appendChild(o); });
     const g2 = document.createElement("optgroup"); g2.label = "Single endpoint (one node)";
     SINGLES.forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; g2.appendChild(o); });
-    ep.append(g1, g2);
+    const g0 = document.createElement("optgroup"); g0.label = "Find and reuse";
+    [["scan", "Scan | find working endpoints"], ["custom", "Custom endpoint"]].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; g0.appendChild(o); });
+    ep.append(g1, g0, g2);
     ep.value = "rnd4";
     fill($("port"), [["random", "All port combinations (default)"], ...PORTS.map((p) => [p, p === "443" ? "443 (standard port | beware of QoS throttling)" : p])]);
     fill($("sni"), SNIS);
@@ -1102,7 +1113,7 @@ __NODES__
     sel.addEventListener("change", show);
     show();
   }
-  ["mode", "count", "region", "endpoint", "port", "sni", "dns", "noise", "geoSource", "hdMode"].forEach((id) => buildDD($(id), id === "endpoint" ? EP_ICONS : null));
+  ["mode", "count", "region", "endpoint", "port", "sni", "dns", "noise", "geoSource", "hdMode", "scanCount"].forEach((id) => buildDD($(id), id === "endpoint" ? EP_ICONS : null));
 
   /* ======================= COPY / DOWNLOAD ======================= */
   function legacyCopy(text) {
@@ -1176,8 +1187,44 @@ __NODES__
     if (!thirdParty && TP_VALUES.has(ep.value)) { ep.value = "rnd4"; ep.dispatchEvent(new Event("change")); }
   }
 
+  // Scan: many official addresses and ports, so that the client's own latency test finds the working ones
+  function scanNodes(portSel, n) {
+    const key = "scan|" + portSel + "|" + n;
+    if (!rndCache[key]) {
+      const used = new Set(["162.159.198.2", "162.159.199.2"]), servers = [...used];
+      while (servers.length < n) { const ip = "162.159.198." + rint(1, 254); if (!used.has(ip)) { used.add(ip); servers.push(ip); } }
+      const start = rint(0, PORTS.length - 1);
+      rndCache[key] = servers.map((server, i) => ({ server, port: portSel === "random" ? PORTS[(start + i) % PORTS.length] : portSel, prefix: "Official" }));
+    }
+    return rndCache[key].map((x) => ({ ...x, suffix: SUFFIX }));
+  }
+
+  // Custom: the text ends up inside YAML / links, so only well-formed addresses and ports are accepted
+  function parseEndpoint(line, portSel) {
+    let text = line.trim();
+    const named = text.match(/\|\s*([^|\s]+)\s*\|\s*(\d+)\s*\|/);   // "... | address | port | MASQUE Nav"
+    if (named) text = (named[1].includes(":") ? `[${named[1]}]` : named[1]) + ":" + named[2];
+    const m = text.match(/^\[([0-9a-f:]+)\](?::(\d+))?$/i) || text.match(/^([a-z0-9.-]+)(?::(\d+))?$/i) || text.match(/^([0-9a-f]*:[0-9a-f]*:[0-9a-f:]*)()$/i);
+    if (!m) return null;
+    const server = m[1], port = m[2] || (portSel === "random" ? "443" : portSel);
+    const ipv4 = /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/.test(server);
+    const name = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(server);
+    if (!(ipv4 || name || /:.*:/.test(server)) || +port < 1 || +port > 65535) return null;
+    return { server, port: String(+port), prefix: "Custom" };
+  }
+  function customNodes(portSel) {
+    const seen = new Map(); let bad = 0;
+    $("customEp").value.split(/[\n,]+/).filter((l) => l.trim()).forEach((line) => {
+      const n = parseEndpoint(line, portSel);
+      if (n) seen.set(n.server + "|" + n.port, n); else bad++;
+    });
+    return { nodes: [...seen.values()].slice(0, 50).map((x) => ({ ...x, suffix: SUFFIX })), bad };
+  }
+
   function nodesForSelection() {
     const ep = $("endpoint").value, portSel = $("port").value, n = getCount();
+    if (ep === "scan") return scanNodes(portSel, +$("scanCount").value);
+    if (ep === "custom") return customNodes(portSel).nodes;
     if (RAND[ep]) return randomNodes(ep, portSel, n);
     const all = [];
     const ranged = (server, prefix) => (portSel === "random" ? PORTS : [portSel]).forEach((port) => all.push({ server, port, prefix }));
@@ -1240,15 +1287,17 @@ __NODES__
 
     const mode = $("mode").value, sni = $("sni").value, dnsVal = $("dns").value;
     const nodes = nodesForSelection();
-    if (!nodes.length) { setOut("", "json", "No nodes", true, "No nodes for this selection. Change the endpoint or the port."); return; }
+    const epSel = $("endpoint").value, bad = epSel === "custom" ? customNodes($("port").value).bad : 0;
+    if (bad) { setOut("", "json", "Invalid endpoint", true, "Check your endpoints. Use address:port, one per line."); return; }
+    if (!nodes.length) { setOut("", "json", "No nodes", true, epSel === "custom" ? "Enter at least one endpoint." : "No nodes for this selection. Change the endpoint or the port."); return; }
     // With more than one config: node 1 uses the selected SNI, the next nodes each get a different SNI from the list
     const sniRest = SNIS.map((x) => x[0]).filter((v) => v !== sni && !/cloudflareclient\.com$/.test(v));
-    const sniOf = (i) => (i === 0 || nodes.length < 2 || !sniRest.length ? sni : sniRest[(i - 1) % sniRest.length]);
+    const sniOf = (i) => (i === 0 || nodes.length < 2 || epSel === "scan" || epSel === "custom" || !sniRest.length ? sni : sniRest[(i - 1) % sniRest.length]);
 
     const FLAG_EMOJI = { US: "\u{1F1FA}\u{1F1F8}", Germany: "\u{1F1E9}\u{1F1EA}", Finland: "\u{1F1EB}\u{1F1EE}" };
     const withFlag = (prefix) => prefix.replace(/^(US|Germany|Finland)\b/, (m) => m + " " + FLAG_EMOJI[m]);
     const tag = (n) => `${mode.toUpperCase()} | ${withFlag(n.prefix)} | ${n.server} | ${n.port} | ${n.suffix}`;
-    const label = nodes.length + (nodes.length === 1 ? " node" : " nodes") + (RAND[$("endpoint").value] ? " (random range)" : COMBINED[$("endpoint").value] ? " (combined)" : " (single endpoint)");
+    const label = nodes.length + (nodes.length === 1 ? " node" : " nodes") + (epSel === "scan" ? " (scan)" : epSel === "custom" ? " (custom)" : RAND[$("endpoint").value] ? " (random range)" : COMBINED[$("endpoint").value] ? " (combined)" : " (single endpoint)");
 
     if (client === "clash") {
       const isL4 = l4, finalUdp = !isL4;
@@ -1305,7 +1354,7 @@ __NODES__
       const params = [["publicKey", k.pub], ["privateKey", k.priv], ["ip", k.v4], ["dns", dnsVal], ["sni", sni], ...(mode === "h2" ? [["h2", "1"]] : []), ["flag", "CDN"]];
       const paramsOf = (i) => params.map(([a, b]) => `${a}=${enc(a === "sni" ? sniOf(i) : b)}`).join("&");
       const name = $("nodeName").value.trim() || "WARP-MASQUE";
-      const text = nodes.map((n, i) => `masque://${n.server.includes(":") ? `[${n.server}]` : n.server}:${n.port}?${paramsOf(i)}#${enc(name)}`).join("\n");
+      const text = nodes.map((n, i) => `masque://${n.server.includes(":") ? `[${n.server}]` : n.server}:${n.port}?${paramsOf(i)}#${enc(nodes.length > 1 && (epSel === "scan" || epSel === "custom") ? `${name} | ${n.server} | ${n.port} |` : name)}`).join("\n");
       setOut(text, "txt", label, false, "Ready. Copy the links and import them into Shadowrocket.");
       return;
     }
@@ -1561,6 +1610,16 @@ __NODES__
   $("v6Toggle").addEventListener("click", () => { withV6 = !withV6; setToggle($("v6Toggle"), withV6); generate(); });
   $("l4Toggle").addEventListener("click", () => { l4 = !l4; setToggle($("l4Toggle"), l4); generate(); });
   $("insecureToggle").addEventListener("click", () => { insecure = !insecure; setToggle($("insecureToggle"), insecure); generate(); });
+  function syncEndpointFields() {
+    const ep = $("endpoint").value;
+    $("scanField").hidden = ep !== "scan";
+    $("customField").hidden = ep !== "custom";
+    $("countField").hidden = ep === "scan" || ep === "custom";
+  }
+  $("endpoint").addEventListener("change", syncEndpointFields);
+  $("scanCount").addEventListener("change", generate);
+  $("customEp").addEventListener("input", generate);
+  $("rescanBtn").addEventListener("click", () => { Object.keys(rndCache).forEach((k) => delete rndCache[k]); generate(); });
   $("tpToggle").addEventListener("click", () => { thirdParty = !thirdParty; setToggle($("tpToggle"), thirdParty); showThirdParty(); generate(); });
   $("fragToggle").addEventListener("click", () => { fragment = !fragment; setToggle($("fragToggle"), fragment); generate(); });
 
@@ -1720,6 +1779,7 @@ __NODES__
   })();
 
   showThirdParty();
+  syncEndpointFields();
   setOS("android");
   renderChips(); generate();
 })();
@@ -1763,6 +1823,17 @@ __NODES__
     "Combined | IPv4 (incl. third-party endpoints)": "ترکیبی | IPv4 (همراه شخص ثالث)",
     "Combined | ZeroTrust accounts only": "ترکیبی | فقط اکانت ZeroTrust",
     "Advanced settings": "تنظیمات پیشرفته",
+    "Find and reuse": "یافتن و استفادهٔ دوباره",
+    "Scan | find working endpoints": "اسکن | یافتن اندپوینت سالم",
+    "Custom endpoint": "اندپوینت دلخواه",
+    "Endpoints to test": "تعداد اندپوینت برای تست",
+    "Import the output, run the client's latency test, and note the endpoints that respond. Then choose Custom endpoint and paste them.": "خروجی را در کلاینت وارد کنید، تست تأخیر بگیرید و اندپوینت‌هایی را که جواب دادند یادداشت کنید. بعد «اندپوینت دلخواه» را انتخاب و آن‌ها را وارد کنید.",
+    "New set": "مجموعهٔ تازه",
+    "Your endpoints": "اندپوینت‌های شما",
+    "One per line: address:port, [IPv6]:port, or a node name copied from a scan.": "هر خط یکی: آدرس:پورت، [IPv6]:پورت یا نام نودی که از اسکن کپی کرده‌اید.",
+    "Invalid endpoint": "اندپوینت نامعتبر",
+    "Check your endpoints. Use address:port, one per line.": "اندپوینت‌ها را بررسی کنید. هر خط یک آدرس:پورت.",
+    "Enter at least one endpoint.": "دست‌کم یک اندپوینت وارد کنید.",
     "Number of configs": "تعداد کانفیگ",
     "Max 10. For combined endpoints, half are IPv4 and half IPv6 (when both exist).": "حداکثر ۱۰. در اندپوینت ترکیبی، نیمی IPv4 و نیمی IPv6 است (اگر هر دو باشند).",
     "Port": "پورت",
@@ -1831,9 +1902,9 @@ __NODES__
   ];
   const FIELDS = { "private key": "کلید خصوصی", "endpoint public key": "کلید عمومی اندپوینت", "IPv4": "IPv4", "IPv6": "IPv6" };
   const fields = (list) => list.split(", ").map((x) => FIELDS[x] || x).join("، ");
-  const KINDS = { "random range": "رنج تصادفی", "combined": "ترکیبی", "single endpoint": "تک اندپوینت" };
+  const KINDS = { "random range": "رنج تصادفی", "combined": "ترکیبی", "single endpoint": "تک اندپوینت", "scan": "اسکن", "custom": "دلخواه" };
   const PATTERNS = [
-    [/^(\d+) nodes? \((random range|combined|single endpoint)\)$/, (m) => `${m[1]} نود (${KINDS[m[2]]})`],
+    [/^(\d+) nodes? \((random range|combined|single endpoint|scan|custom)\)$/, (m) => `${m[1]} نود (${KINDS[m[2]]})`],
     [/^Missing: (.+)\. Generate or import a key\.$/, (m) => `ناقص: ${fields(m[1])}. کلید بسازید یا وارد کنید.`],
     [/^Invalid: (.+)\. Check the fields or generate a new key\.$/, (m) => `نامعتبر: ${fields(m[1])}. فیلدها را بررسی کنید یا کلید تازه بسازید.`],
     [/^Requesting a key from API (\S+) \((.+)\) \.\.\.$/, (m) => `در حال دریافت کلید از API ${m[1]} (${m[2]}) ...`],

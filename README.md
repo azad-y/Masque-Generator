@@ -17,6 +17,10 @@
 3. خروجی را کپی یا دانلود و در کلاینت وارد کنید.
 4. برای تست، `https://cloudflare.com/cdn-cgi/trace` را از طریق پروکسی باز کنید و دنبال `warp=on` بگردید.
 
+### یافتن اندپوینت سالم
+
+در فهرست اندپوینت «اسکن» را انتخاب کنید، خروجی را در کلاینت وارد کنید و تست تأخیر بگیرید. اندپوینت‌های سالم را در «اندپوینت دلخواه» وارد کنید.
+
 ### رفع مشکل
 
 - **ساخت کلید خطا می‌دهد (1015):** چند دقیقه صبر کنید یا از Manual option استفاده کنید.
@@ -46,6 +50,10 @@ A single-page tool that builds WARP MASQUE configs. No install or build step.
 2. Choose a client and settings. The defaults usually work.
 3. Copy or download the output and import it into your client.
 4. To test, open `https://cloudflare.com/cdn-cgi/trace` through the proxy and look for `warp=on`.
+
+### Finding a working endpoint
+
+Choose **Scan** in the endpoint list, import the output and run the client's latency test. Paste the endpoints that respond into **Custom endpoint**.
 
 ### Troubleshooting
 
