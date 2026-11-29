@@ -11,17 +11,17 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 16px env(safe-area-inset-bottom,0)}
 header,main,footer{max-width:680px;margin-inline:auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:40px 0 32px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:40px 0 32px}
 h1{margin:0;font-size:26px;line-height:1.2;letter-spacing:-.025em}
 header p{margin:6px 0 0;color:var(--mut)}
 header a{color:var(--mut);display:flex;padding:8px;border-radius:8px}
 header a:hover{color:var(--tx);background:var(--soft)}
 
 /* the three steps sit on one line; it fills in once a config is ready */
-.step{position:relative;padding:0 0 40px 44px}
-.step::before{content:"";position:absolute;left:13px;top:34px;bottom:6px;width:2px;background:var(--line);transition:background .3s}
+.step{position:relative;padding-block:0 40px;padding-inline:44px 0}
+.step::before{content:"";position:absolute;inset-inline-start:13px;top:34px;bottom:6px;width:2px;background:var(--line);transition:background .3s}
 .step:last-of-type::before{display:none}
-.num{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:13px;font-weight:700;color:var(--mut);transition:.3s}
+.num{position:absolute;inset-inline-start:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:13px;font-weight:700;color:var(--mut);transition:.3s}
 body:has(#copyBtn:not(:disabled)) .num{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
 body:has(#copyBtn:not(:disabled)) .step::before{background:var(--ac)}
 h2{margin:0 0 14px;font-size:17px;line-height:28px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
@@ -55,7 +55,7 @@ a{color:var(--ac)}
 .status.ok{color:var(--ok)}.status.err{color:var(--err)}
 .apis{display:flex;gap:14px;margin-top:6px}
 .api{font-size:12px;color:var(--mut)}
-.api::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--line);margin-right:5px;vertical-align:1px}
+.api::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--line);margin-inline-end:5px;vertical-align:1px}
 .api.next::before{background:var(--mut)}
 .api.used{color:var(--ok)}.api.used::before{background:var(--ok)}
 .api.fail{color:var(--err)}.api.fail::before{background:var(--err)}
@@ -85,9 +85,9 @@ details.more>.grid2{padding:4px 0 8px}
 .opts{margin-top:14px}
 
 .dd{position:relative}
-.dd-btn{width:100%;height:42px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 36px 0 12px;text-align:left;position:relative}
+.dd-btn{width:100%;height:42px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding-block:0;padding-inline:12px 36px;text-align:start;position:relative}
 .dd-btn .t,.dd-item .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.dd-btn::after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;margin-top:-5px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.dd-btn::after{content:"";position:absolute;inset-inline-end:14px;top:50%;width:6px;height:6px;margin-top:-5px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .dd-panel{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 4px);max-height:min(260px,50vh);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 12px 28px rgba(0,0,0,.2)}
 .dd-group{padding:8px 9px 3px;font-size:12px;color:var(--mut)}
 .dd-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:13px}
@@ -103,7 +103,7 @@ pre{margin:12px 0;padding:14px 16px;border-radius:12px;background:var(--surface)
 .test a{overflow-wrap:anywhere}
 #manualLinks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 
-footer{padding:0 0 40px 44px}
+footer{padding-block:0 40px;padding-inline:44px 0}
 .clients{border-top:1px solid var(--line)}
 .clients>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-weight:600;color:var(--mut)}
 .cl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));column-gap:20px}
@@ -113,16 +113,25 @@ footer{padding:0 0 40px 44px}
 .cl-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;text-decoration:none}
 .cl-link svg{width:13px;height:13px;flex:none}
 @media(prefers-color-scheme:dark){.switch button.active{background:#3a4052}}
+.head-links{display:flex;align-items:center;gap:4px}
+.lang{border:0;background:none;color:var(--mut);font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px}
+.lang:hover{color:var(--tx);background:var(--soft)}
+[dir=rtl] body{font-family:Vazirmatn,Tahoma,system-ui,sans-serif;line-height:1.8}
+[dir=rtl] h1{letter-spacing:0}
+[dir=rtl] .toggle.on span{transform:translateX(-18px)}
+/* keys, addresses and configs always read left to right */
+input,textarea,pre{direction:ltr;text-align:left}
+.dd-btn .t,.dd-item .t,.status{unicode-bidi:plaintext}
 [hidden]{display:none!important}
 @media(max-width:560px){
   header{padding:24px 0 24px}
   h1{font-size:22px}
   .grid2{grid-template-columns:1fr}
-  .step{padding:0 0 32px}
+  .step{padding-block:0 32px;padding-inline:0}
   .step::before{display:none}
   .num{width:26px;height:26px}
-  .step>h2{padding-left:36px}
-  footer{padding-left:0}
+  .step>h2{padding-inline-start:36px}
+  footer{padding-inline-start:0}
   .switch button{font-size:12px;padding:7px 6px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -131,7 +140,7 @@ footer{padding:0 0 40px 44px}
 <body>
 <header>
   <div><h1>MASQUE Config Generator</h1><p>Make a WARP MASQUE config for your client.</p></div>
-  <a title="GitHub" aria-label="GitHub" href="https://github.com/azad-y/Masque-Generator" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a>
+  <div class="head-links"><button type="button" class="lang" id="langBtn">فارسی</button><a title="GitHub" aria-label="GitHub" href="https://github.com/azad-y/Masque-Generator" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a></div>
 </header>
 <main>
 
@@ -140,7 +149,7 @@ footer{padding:0 0 40px 44px}
     <h2>Get a key</h2>
     <div class="row">
       <button class="btn primary lg" id="genBtn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l3 3M14 9l2 2"/></svg><span class="bt">Generate key</span></button>
-      <button class="btn sm" id="importBtn" type="button" title="Import usque JSON" aria-label="Import"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></button>
+      <button class="btn sm" id="importBtn" type="button" title="Import usque JSON" aria-label="Import usque JSON"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></button>
       <button class="btn sm" id="clearBtn" type="button" title="Clear" aria-label="Clear"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
       <input type="file" id="fileInput" accept=".json,application/json" hidden>
     </div>
@@ -1117,9 +1126,9 @@ __NODES__
   }
   function flash(btn, text) {
     const t = btn.querySelector(".bt") || btn;
-    const old = btn.dataset.label || t.textContent;
+    const old = btn.dataset.label || { copyBtn: "Copy", dlBtn: "Download" }[btn.id] || t.textContent;
     btn.dataset.label = old; t.textContent = text;
-    setTimeout(() => { t.textContent = old; }, 1600);
+    setTimeout(() => { t.textContent = old; delete btn.dataset.label; }, 1600);
   }
 
   /* ======================= GENERATION ======================= */
@@ -1713,6 +1722,185 @@ __NODES__
   renderChips(); generate();
 })();
 
+</script>
+<script>
+/* ======================= LANGUAGE (English / فارسی) ======================= */
+// Translates what is on screen only. The generated config (#preview, downloads) is never touched.
+(() => {
+  "use strict";
+  const FA = {
+    "MASQUE Config Generator": "سازندهٔ کانفیگ MASQUE",
+    "Make a WARP MASQUE config for your client.": "برای کلاینت خود کانفیگ WARP MASQUE بسازید.",
+    "Get a key": "دریافت کلید",
+    "Generate key": "ساخت کلید",
+    "Import usque JSON": "وارد کردن فایل JSON ساخت usque",
+    "Clear": "پاک کردن",
+    "No key yet. Generate one or import a usque JSON file.": "هنوز کلیدی ندارید. یکی بسازید یا فایل JSON ساخت usque را وارد کنید.",
+    "Key details": "جزئیات کلید",
+    "Private key (base64)": "کلید خصوصی (base64)",
+    "Endpoint public key": "کلید عمومی اندپوینت",
+    "Filled automatically from the API response": "از پاسخ API خودکار پر می‌شود",
+    "Tunnel IPv4": "آی‌پی تونل (IPv4)",
+    "Tunnel IPv6": "آی‌پی تونل (IPv6)",
+    "Manual option": "روش دستی",
+    "If the button is rate limited, open an API link, copy the whole JSON and paste it here. Wait a few minutes between many requests.": "اگر دکمه محدود شد، یکی از لینک‌های API را باز کنید، کل JSON را کپی و اینجا جای‌گذاری کنید. بین درخواست‌های زیاد چند دقیقه صبر کنید.",
+    'Paste the JSON here: {"private_key": ..., "endpoint_pub_key": ..., "ipv4": ...}': 'JSON را اینجا جای‌گذاری کنید: {"private_key": ..., "endpoint_pub_key": ..., "ipv4": ...}',
+    "Choose your client": "انتخاب کلاینت",
+    "Transport": "ترنسپورت",
+    "[ H2 ] TCP + TLS1.2 (default)": "[ H2 ] TCP + TLS1.2 (پیش‌فرض)",
+    "H2 works over TCP. H3 needs UDP to be allowed.": "H2 روی TCP کار می‌کند. H3 به باز بودن UDP نیاز دارد.",
+    "Endpoint": "اندپوینت",
+    "Combined (multiple nodes)": "ترکیبی (چند نود)",
+    "Single endpoint (one node)": "تک اندپوینت (یک نود)",
+    "Range | 162.159.198.0/24 (IPv4) (default)": "رنج | 162.159.198.0/24 (IPv4) (پیش‌فرض)",
+    "Range | 2606:4700:103::/64 (IPv6)": "رنج | 2606:4700:103::/64 (IPv6)",
+    "Range | 162.159.198.0/24 + 2606:4700:103::/64": "رنج | 162.159.198.0/24 + 2606:4700:103::/64",
+    "Combined | IPv4 + IPv6": "ترکیبی | IPv4 + IPv6",
+    "Combined | IPv6 only": "ترکیبی | فقط IPv6",
+    "Combined | IPv4 (official endpoints only)": "ترکیبی | IPv4 (فقط رسمی)",
+    "Combined | IPv4 (incl. third-party endpoints)": "ترکیبی | IPv4 (همراه شخص ثالث)",
+    "Combined | ZeroTrust accounts only": "ترکیبی | فقط اکانت ZeroTrust",
+    "Advanced settings": "تنظیمات پیشرفته",
+    "Number of configs": "تعداد کانفیگ",
+    "Max 10. For combined endpoints, half are IPv4 and half IPv6 (when both exist).": "حداکثر ۱۰. در اندپوینت ترکیبی، نیمی IPv4 و نیمی IPv6 است (اگر هر دو باشند).",
+    "Port": "پورت",
+    "All port combinations (default)": "همهٔ پورت‌ها (پیش‌فرض)",
+    "443 (standard port | beware of QoS throttling)": "443 (پورت استاندارد | احتمال کندی QoS)",
+    "SNI masking": "ماسک SNI",
+    "DNS": "DNS",
+    "Routing rules": "قوانین مسیریابی",
+    "Iran (default)": "ایران (پیش‌فرض)",
+    "China": "چین",
+    "Applies to Clash and v2rayNG / Happ / Streisand. Local sites go direct.": "برای Clash و v2rayNG / Happ / Streisand. سایت‌های داخلی مستقیم باز می‌شوند.",
+    "Config name": "نام کانفیگ",
+    "Third-party endpoints": "اندپوینت‌های شخص ثالث",
+    "Off: Cloudflare endpoints only. Third-party servers can see your IP and connection times.": "خاموش: فقط اندپوینت‌های Cloudflare. سرورهای شخص ثالث آی‌پی و زمان اتصال شما را می‌بینند.",
+    "Include tunnel IPv6 address": "افزودن آدرس IPv6 تونل",
+    "Turn off for an IPv4-only tunnel address": "برای تونل فقط IPv4 خاموش کنید",
+    "Fragment masking": "ماسک فرگمنت",
+    'Turn off if requests fail or a "Mask" error appears': "اگر درخواست‌ها ناموفق بود یا خطای Mask دیدید، خاموش کنید",
+    "Clash options": "تنظیمات Clash",
+    "Rules source (Geo)": "منبع قوانین (Geo)",
+    "H3-L4 mode (low latency)": "حالت H3-L4 (تأخیر کم)",
+    "Forces fixed SNI, DoH DNS and UDP off. Uses H3.": "SNI ثابت و DNS از نوع DoH، با UDP خاموش. از H3 استفاده می‌کند.",
+    "Hiddify options": "تنظیمات Hiddify",
+    "Hiddify transport": "ترنسپورت Hiddify",
+    "[ H3 + H2 ] Auto fallback (default)": "[ H3 + H2 ] خودکار (پیش‌فرض)",
+    "H3-L4 is not supported.": "حالت H3-L4 پشتیبانی نمی‌شود.",
+    "MahsaNG options": "تنظیمات MahsaNG",
+    "Output": "خروجی",
+    "masque:// links": "لینک masque://",
+    "Noise (wnoise)": "نویز (wnoise)",
+    "none": "هیچ",
+    "When enabled: count 15, delay 1-2, payload size 5-10.": "در حالت روشن: تعداد 15، تأخیر 1-2، اندازهٔ داده 5-10.",
+    "Keep alive": "زنده نگه داشتن اتصال (Keep alive)",
+    "MTU": "MTU",
+    "Skip certificate check (unsafe)": "رد کردن بررسی گواهی (ناامن)",
+    "Leave off. Turn on only if MahsaNG cannot connect; the connection can then be intercepted.": "خاموش بماند. فقط اگر MahsaNG وصل نشد روشن کنید؛ در این حالت اتصال قابل شنود است.",
+    "One JSON config with all selected nodes (combined) or one node (single). Import into v2rayN / Throne / OneXray.": "یک فایل JSON با همهٔ نودهای انتخابی. آن را در v2rayN / Throne / OneXray وارد کنید.",
+    "A JSON list where every node is a full config with DNS and routing. Import into v2rayNG / Happ.": "فهرست JSON که هر نود آن کانفیگ کامل با DNS و مسیریابی است. در v2rayNG / Happ وارد کنید.",
+    "MahsaNG format: masque:// links or JSON configs, one per node. Choose below.": "قالب MahsaNG: لینک masque:// یا JSON، برای هر نود یکی. پایین انتخاب کنید.",
+    "A JSON list where every node is a full config with DNS and routing. Import into Streisand.": "فهرست JSON که هر نود آن کانفیگ کامل با DNS و مسیریابی است. در Streisand وارد کنید.",
+    "One masque:// link per line. Copy and import into Shadowrocket.": "هر خط یک لینک masque:// است. کپی و در Shadowrocket وارد کنید.",
+    "A sing-box JSON with one masque outbound per node. Download the .json and import it into Hiddify (v5.5.5 or newer). DNS and routing are set inside the client. If latency shows empty or times out, set the client test URL to https://cloudflare.com/cdn-cgi/trace.": "فایل JSON برای sing-box. آن را دانلود و در Hiddify (نسخهٔ 5.5.5 یا جدیدتر) وارد کنید. DNS و مسیریابی داخل برنامه تنظیم می‌شود. اگر تأخیر خالی بود یا تایم‌اوت داد، آدرس تست برنامه را https://cloudflare.com/cdn-cgi/trace بگذارید.",
+    "A full Mihomo (Clash Meta) YAML with DNS, rules and proxy groups. Needs a Mihomo-based client with MASQUE support. Download the .yaml and import it.": "فایل کامل YAML برای Mihomo (Clash Meta). به کلاینتی با پشتیبانی MASQUE نیاز دارد. فایل .yaml را دانلود و وارد کنید.",
+    "Copy your config": "دریافت کانفیگ",
+    "Waiting for key": "منتظر کلید",
+    "Invalid key": "کلید نامعتبر",
+    "No nodes": "بدون نود",
+    "Generate or import a key to see the config.": "برای دیدن کانفیگ، کلید بسازید یا وارد کنید.",
+    "No nodes for this selection. Change the endpoint or the port.": "برای این انتخاب نودی نیست. اندپوینت یا پورت را عوض کنید.",
+    "Ready. Download the .yaml (or copy it) and import it into your Clash client.": "آماده است. فایل .yaml را دانلود یا کپی و در Clash وارد کنید.",
+    "Ready. Copy the links and import them into Shadowrocket.": "آماده است. لینک‌ها را کپی و در Shadowrocket وارد کنید.",
+    "Ready. Download the .json and import it into Hiddify (v5.5.5 or newer). DNS is set inside the client.": "آماده است. فایل .json را دانلود و در Hiddify (نسخهٔ 5.5.5 یا جدیدتر) وارد کنید. DNS داخل برنامه تنظیم می‌شود.",
+    "Ready. Copy the links and import them into MahsaNG.": "آماده است. لینک‌ها را کپی و در MahsaNG وارد کنید.",
+    "Ready. Copy or download the JSON and import it into MahsaNG.": "آماده است. JSON را کپی یا دانلود و در MahsaNG وارد کنید.",
+    "Ready. Copy or download the JSON, then import it into your client.": "آماده است. JSON را کپی یا دانلود و در کلاینت وارد کنید.",
+    "# Live preview ...": "# Live preview ...",
+    "Copy": "کپی", "Download": "دانلود", "Copied": "کپی شد", "Copy failed": "کپی نشد", "Downloaded": "دانلود شد",
+    "Use the latest client. To test, open": "از آخرین نسخهٔ کلاینت استفاده کنید. برای تست،",
+    "and look for warp=on.": "را باز کنید و دنبال warp=on بگردید.",
+    "Download clients": "دانلود کلاینت‌ها"
+  };
+  const REASONS = [
+    ["All APIs are cooling down after a rate limit. No request was sent. Wait a few minutes, then try again.", "همهٔ APIها به‌دلیل محدودیت در زمان انتظارند و درخواستی ارسال نشد. چند دقیقه بعد دوباره امتحان کنید."],
+    ["All APIs are rate limited. Wait about 5 minutes before trying again, or use the manual option below.", "همهٔ APIها محدودیت داده‌اند. حدود ۵ دقیقه صبر کنید یا از روش دستی استفاده کنید."],
+    ["All APIs failed. Check your internet connection and try again, or use the manual option below.", "هیچ APIای جواب نداد. اینترنت را بررسی و دوباره امتحان کنید، یا از روش دستی استفاده کنید."]
+  ];
+  const FIELDS = { "private key": "کلید خصوصی", "endpoint public key": "کلید عمومی اندپوینت", "IPv4": "IPv4", "IPv6": "IPv6" };
+  const fields = (list) => list.split(", ").map((x) => FIELDS[x] || x).join("، ");
+  const KINDS = { "random range": "رنج تصادفی", "combined": "ترکیبی", "single endpoint": "تک اندپوینت" };
+  const PATTERNS = [
+    [/^(\d+) nodes? \((random range|combined|single endpoint)\)$/, (m) => `${m[1]} نود (${KINDS[m[2]]})`],
+    [/^Missing: (.+)\. Generate or import a key\.$/, (m) => `ناقص: ${fields(m[1])}. کلید بسازید یا وارد کنید.`],
+    [/^Invalid: (.+)\. Check the fields or generate a new key\.$/, (m) => `نامعتبر: ${fields(m[1])}. فیلدها را بررسی کنید یا کلید تازه بسازید.`],
+    [/^Requesting a key from API (\S+) \((.+)\) \.\.\.$/, (m) => `در حال دریافت کلید از API ${m[1]} (${m[2]}) ...`],
+    [/^✓ Key loaded from API (\S+) \((.+?)\)\. Account id: (.*)$/, (m) => `✓ کلید از API ${m[1]} دریافت شد. شناسهٔ اکانت: ${m[3]}`],
+    [/^✓ Key loaded from pasted JSON\. Account id: (.*)$/, (m) => `✓ کلید از JSON جای‌گذاری‌شده خوانده شد. شناسهٔ اکانت: ${m[1]}`],
+    [/^✓ Imported (.*)$/, (m) => `✓ فایل ${m[1]} وارد شد`],
+    [/^✗ Pasted text is not a valid key JSON: (.*)$/, (m) => `✗ متن جای‌گذاری‌شده JSON معتبر کلید نیست: ${m[1]}`],
+    [/^✗ Missing required fields: (.*)$/, (m) => `✗ فیلدهای لازم وجود ندارد: ${m[1]}`]
+  ];
+  function toFa(en) {
+    if (Object.prototype.hasOwnProperty.call(FA, en)) return FA[en].replace(/masque:\/\//g, "masque://\u200E");
+    for (const [from, to] of REASONS) if (en.startsWith("✗ " + from)) return "✗ " + to + en.slice(from.length + 2);
+    for (const [re, fn] of PATTERNS) { const m = en.match(re); if (m) return fn(m); }
+    if (en.endsWith("(default)")) return en.slice(0, -9) + "(پیش‌فرض)";
+    return en;
+  }
+
+  const SKIP = "script,style,#preview,textarea";
+  const ATTRS = ["placeholder", "title", "aria-label"];
+  const texts = new WeakMap(), attrs = new WeakMap();
+  let lang = "en";
+  function text(node) {
+    if (!node.parentElement || node.parentElement.closest(SKIP)) return;
+    let r = texts.get(node);
+    if (!r || node.nodeValue !== r.shown) r = { en: node.nodeValue };   // new text written by the app
+    const core = r.en.trim(); if (!core) return;
+    r.shown = lang === "fa" ? r.en.replace(core, () => toFa(core)) : r.en;
+    texts.set(node, r);
+    if (node.nodeValue !== r.shown) node.nodeValue = r.shown;
+  }
+  function attributes(el) {
+    ATTRS.forEach((name) => {
+      const now = el.getAttribute(name); if (now === null) return;
+      const all = attrs.get(el) || {}; attrs.set(el, all);
+      if (!all[name] || now !== all[name].shown) all[name] = { en: now };
+      all[name].shown = lang === "fa" ? toFa(all[name].en) : all[name].en;
+      if (now !== all[name].shown) el.setAttribute(name, all[name].shown);
+    });
+  }
+  function walk(root) {
+    if (root.nodeType === Node.TEXT_NODE) return text(root);
+    if (root.nodeType !== Node.ELEMENT_NODE) return;
+    attributes(root); root.querySelectorAll("*").forEach(attributes);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) text(n);
+  }
+
+  const button = document.getElementById("langBtn");
+  function setLang(next) {
+    lang = next;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+    button.textContent = lang === "fa" ? "English" : "فارسی";
+    document.title = lang === "fa" ? "سازندهٔ کانفیگ MASQUE" : "MASQUE Config Generator | WARP MASQUE to Xray";
+    walk(document.body);
+  }
+  new MutationObserver((list) => list.forEach((m) => {
+    if (m.target === button || button.contains(m.target)) return;
+    if (m.type === "characterData") text(m.target); else m.addedNodes.forEach(walk);
+  })).observe(document.body, { subtree: true, childList: true, characterData: true });
+
+  let saved = "";
+  try { saved = localStorage.getItem("masque_lang") || ""; } catch (_) {}
+  button.addEventListener("click", () => {
+    setLang(lang === "fa" ? "en" : "fa");
+    try { localStorage.setItem("masque_lang", lang); } catch (_) {}
+  });
+  setLang(saved === "fa" || saved === "en" ? saved : (navigator.language || "").startsWith("fa") ? "fa" : "en");
+})();
 </script>
 </body>
 </html>
