@@ -116,7 +116,7 @@ footer{padding-block:0 40px;padding-inline:44px 0}
 .cl-link svg{width:13px;height:13px;flex:none}
 @media(prefers-color-scheme:dark){.switch button.active{background:#3a4052}}
 .head-links{display:flex;align-items:center;gap:4px}
-.lang{font-family:Vazirmatn,system-ui,sans-serif;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px}
+.lang{text-decoration:none;font-family:Vazirmatn,system-ui,sans-serif;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px}
 .lang:hover{color:var(--tx);background:var(--soft)}
 [dir=rtl] body{font-family:Vazirmatn,system-ui,Tahoma,sans-serif;line-height:1.8}
 [dir=rtl] h1{letter-spacing:0}
@@ -142,7 +142,7 @@ input,textarea,pre{direction:ltr;text-align:left}
 <body>
 <header>
   <div><h1>MASQUE Config Generator</h1><p>Make a WARP MASQUE config for your client.</p></div>
-  <div class="head-links"><button type="button" class="lang" id="langBtn">فارسی</button><a title="GitHub" aria-label="GitHub" href="https://github.com/azad-y/Masque-Generator" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a></div>
+  <div class="head-links"><a class="lang" href="guide.html">Guide</a><button type="button" class="lang" id="langBtn">فارسی</button><a title="GitHub" aria-label="GitHub" href="https://github.com/azad-y/Masque-Generator" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a></div>
 </header>
 <main>
 
@@ -190,7 +190,7 @@ input,textarea,pre{direction:ltr;text-align:left}
       </div>
       <div class="field full"><label for="endpoint">Endpoint</label><select id="endpoint"></select></div>
       <div class="field full" id="scanField" hidden><label for="scanCount">Endpoints to test</label>
-        <select id="scanCount"><option value="20">20</option><option value="30" selected>30</option><option value="50">50</option></select>
+        <select id="scanCount"><option value="10" selected>10</option><option value="20">20</option><option value="30">30</option><option value="50">50</option></select>
         <span class="hint">Import the output, run the client's latency test, and note the endpoints that respond. Then choose Custom endpoint and paste them.</span>
         <button class="btn" id="rescanBtn" type="button">New set</button>
       </div>
@@ -1023,7 +1023,7 @@ __NODES__
   ];
 
   /* ======================= STATE / HELPERS ======================= */
-  let client = "phone", os = "android", l4 = false, fragment = false, insecure = false, thirdParty = false, withV6 = false, outText = "", outExt = "json", keyMeta = {};
+  let client = "phone", os = "android", l4 = false, fragment = false, insecure = false, thirdParty = false, withV6 = false, v6Choice = null, outText = "", outExt = "json", keyMeta = {};
 
   const pemBody = (v = "") => String(v).replace(/-----(BEGIN|END)[^-]*-----/g, "").replace(/\s/g, "");
   const enc = (v) => encodeURIComponent(String(v)).replace(/%2C/gi, ",");
@@ -1351,7 +1351,7 @@ __NODES__
     }
 
     if (client === "rocket") {
-      const params = [["publicKey", k.pub], ["privateKey", k.priv], ["ip", k.v4], ["dns", dnsVal], ["sni", sni], ...(mode === "h2" ? [["h2", "1"]] : []), ["flag", "CDN"]];
+      const params = [["publicKey", k.pub], ["privateKey", k.priv], ["ip", k.v4], ...(withV6 && k.v6 ? [["ipv6", k.v6]] : []), ["dns", dnsVal], ["sni", sni], ...(mode === "h2" ? [["h2", "1"]] : []), ["flag", "CDN"]];
       const paramsOf = (i) => params.map(([a, b]) => `${a}=${enc(a === "sni" ? sniOf(i) : b)}`).join("&");
       const name = $("nodeName").value.trim() || "WARP-MASQUE";
       const text = nodes.map((n, i) => `masque://${n.server.includes(":") ? `[${n.server}]` : n.server}:${n.port}?${paramsOf(i)}#${enc(nodes.length > 1 && (epSel === "scan" || epSel === "custom") ? `${name} | ${n.server} | ${n.port} |` : name)}`).join("\n");
@@ -1607,7 +1607,7 @@ __NODES__
 
   /* ======================= UI WIRING ======================= */
   function setToggle(btn, on) { btn.classList.toggle("on", on); btn.setAttribute("aria-checked", String(on)); }
-  $("v6Toggle").addEventListener("click", () => { withV6 = !withV6; setToggle($("v6Toggle"), withV6); generate(); });
+  $("v6Toggle").addEventListener("click", () => { withV6 = !withV6; v6Choice = { client, on: withV6 }; setToggle($("v6Toggle"), withV6); generate(); });
   $("l4Toggle").addEventListener("click", () => { l4 = !l4; setToggle($("l4Toggle"), l4); generate(); });
   $("insecureToggle").addEventListener("click", () => { insecure = !insecure; setToggle($("insecureToggle"), insecure); generate(); });
   function syncEndpointFields() {
@@ -1637,6 +1637,9 @@ __NODES__
     $("clashOpts").hidden = v !== "clash";
     $("hiddifyOpts").hidden = v !== "hiddify";
     $("fragField").hidden = !["pc", "phone", "streisand"].includes(v);
+    // a manual choice is kept, but Shadowrocket and the other clients remember it separately
+    withV6 = v6Choice && (v6Choice.client === "rocket") === (v === "rocket") ? v6Choice.on : v === "rocket";
+    setToggle($("v6Toggle"), withV6);
     $("modeField").hidden = v === "hiddify";
     $("nameField").hidden = v !== "rocket";
     $("regionField").hidden = !["clash", "phone", "streisand"].includes(v);
@@ -1793,6 +1796,7 @@ __NODES__
   const FA = {
     "MASQUE Config Generator": "سازندهٔ کانفیگ MASQUE",
     "Make a WARP MASQUE config for your client.": "برای کلاینت خود کانفیگ WARP MASQUE بسازید.",
+    "Guide": "راهنما",
     "Get a key": "دریافت کلید",
     "Generate key": "ساخت کلید",
     "Import usque JSON": "وارد کردن فایل JSON ساخت usque",
