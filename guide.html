@@ -7,7 +7,7 @@
 <style>
 :root{--bg:#f6f7f9;--surface:#fff;--soft:#eceef2;--line:#dfe2e9;--tx:#14171f;--mut:#5c6475;--ac:#3552d9;--on-ac:#fff;--ok:#177245;--err:#c0342b;--warn:#8a5a00;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#12141a;--surface:#1a1d26;--soft:#232733;--line:#2d3240;--tx:#eceef3;--mut:#9aa1b1;--ac:#8da2ff;--on-ac:#10132a;--ok:#5fd39a;--err:#ff8a80;--warn:#f2c45a}}
-@font-face{font-family:Vazirmatn;src:url("fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Vazirmatn;src:url("fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0 auto;max-width:712px;padding:0 16px 48px;background:var(--bg);color:var(--tx);font:15px/1.8 Vazirmatn,system-ui,sans-serif}
@@ -32,7 +32,7 @@ html[lang=fa] .en,html[lang=en] .fa{display:none}
 <body>
 <header>
   <h1><span class="fa">راهنما</span><span class="en">Guide</span></h1>
-  <div><a href="./"><span class="fa">بازگشت به ابزار</span><span class="en">Back to the tool</span></a><button type="button" id="langBtn">English</button></div>
+  <div><a id="backLink" href="./"><span class="fa">بازگشت به ابزار</span><span class="en">Back to the tool</span></a><button type="button" id="langBtn">English</button></div>
 </header>
 <nav><a href="#start"><span class="fa">شروع سریع</span><span class="en">Quick start</span></a><a href="#key"><span class="fa">کلید</span><span class="en">Key</span></a><a href="#clients"><span class="fa">برنامه‌ها</span><span class="en">Apps</span></a><a href="#scan"><span class="fa">اسکن اندپوینت</span><span class="en">Endpoint scan</span></a><a href="#endpoints"><span class="fa">انواع اندپوینت</span><span class="en">Endpoint types</span></a><a href="#settings"><span class="fa">تنظیمات</span><span class="en">Settings</span></a><a href="#test"><span class="fa">تست اتصال</span><span class="en">Testing</span></a><a href="#trouble"><span class="fa">رفع مشکل</span><span class="en">Troubleshooting</span></a><a href="#safety"><span class="fa">امنیت</span><span class="en">Security</span></a></nav>
 <main>
@@ -111,15 +111,17 @@ H2 | Official | 162.159.198.33 | 8095 | MASQUE Nav</pre>
 </main>
 <script>
 (() => {
-  const button = document.getElementById("langBtn");
+  const button = document.getElementById("langBtn"), back = document.getElementById("backLink");
   function set(lang) {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
     button.textContent = lang === "fa" ? "English" : "فارسی";
+    back.href = "./?lang=" + lang;
     document.title = (lang === "fa" ? "راهنما" : "Guide") + " | MASQUE Config Generator";
   }
-  let saved = "";
-  try { saved = localStorage.getItem("masque_lang") || ""; } catch (_) {}
+  // the language the tool was showing (in the link) wins over the remembered one
+  let saved = new URLSearchParams(location.search).get("lang") || "";
+  if (saved !== "fa" && saved !== "en") try { saved = localStorage.getItem("masque_lang") || ""; } catch (_) {}
   set(saved === "fa" || saved === "en" ? saved : (navigator.language || "").startsWith("fa") ? "fa" : "en");
   button.addEventListener("click", () => {
     const next = document.documentElement.lang === "fa" ? "en" : "fa";
