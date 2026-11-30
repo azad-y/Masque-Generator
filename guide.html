@@ -26,6 +26,7 @@ li{margin:4px 0}
 code,pre{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:isolate}
 pre{text-align:left;font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.warn{color:var(--warn)}
 html[lang=fa] .en,html[lang=en] .fa{display:none}
 </style>
 </head>
@@ -34,7 +35,7 @@ html[lang=fa] .en,html[lang=en] .fa{display:none}
   <h1><span class="fa">راهنما</span><span class="en">Guide</span></h1>
   <div><a id="backLink" href="./"><span class="fa">بازگشت به ابزار</span><span class="en">Back to the tool</span></a><button type="button" id="langBtn">English</button></div>
 </header>
-<nav><a href="#start"><span class="fa">شروع سریع</span><span class="en">Quick start</span></a><a href="#key"><span class="fa">کلید</span><span class="en">Key</span></a><a href="#clients"><span class="fa">برنامه‌ها</span><span class="en">Apps</span></a><a href="#scan"><span class="fa">اسکن اندپوینت</span><span class="en">Endpoint scan</span></a><a href="#endpoints"><span class="fa">انواع اندپوینت</span><span class="en">Endpoint types</span></a><a href="#settings"><span class="fa">تنظیمات</span><span class="en">Settings</span></a><a href="#test"><span class="fa">تست اتصال</span><span class="en">Testing</span></a><a href="#trouble"><span class="fa">رفع مشکل</span><span class="en">Troubleshooting</span></a><a href="#safety"><span class="fa">امنیت</span><span class="en">Security</span></a></nav>
+<nav><a href="#start"><span class="fa">شروع سریع</span><span class="en">Quick start</span></a><a href="#key"><span class="fa">کلید</span><span class="en">Key</span></a><a href="#own"><span class="fa">کلید خودتان</span><span class="en">Your own key</span></a><a href="#clients"><span class="fa">برنامه‌ها</span><span class="en">Apps</span></a><a href="#scan"><span class="fa">اسکن اندپوینت</span><span class="en">Endpoint scan</span></a><a href="#endpoints"><span class="fa">انواع اندپوینت</span><span class="en">Endpoint types</span></a><a href="#settings"><span class="fa">تنظیمات</span><span class="en">Settings</span></a><a href="#test"><span class="fa">تست اتصال</span><span class="en">Testing</span></a><a href="#trouble"><span class="fa">رفع مشکل</span><span class="en">Troubleshooting</span></a><a href="#safety"><span class="fa">امنیت</span><span class="en">Security</span></a></nav>
 <main>
 <section id="start">
 <div class="fa" lang="fa" dir="rtl"><h2>شروع سریع</h2>
@@ -47,12 +48,52 @@ html[lang=fa] .en,html[lang=en] .fa{display:none}
 <section id="key">
 <div class="fa" lang="fa" dir="rtl"><h2>کلید</h2>
 <p>کلید از چهار API عمومی ساخته می‌شود. اگر یکی خطا بدهد، بعدی امتحان می‌شود.</p>
-<ul><li><b>روش دستی:</b> لینک یک API را باز کنید، کل JSON را کپی و در کادر جای‌گذاری کنید.</li><li><b>وارد کردن فایل:</b> با دکمهٔ فلش رو به بالا، فایل JSON ساخت <a href="https://github.com/Diniboy1123/usque">usque</a> را انتخاب کنید.</li><li><b>جزئیات کلید:</b> مقادیر کلید را ببینید یا دستی وارد کنید.</li><li><b>سطل زباله:</b> کلید را از صفحه پاک می‌کند.</li></ul>
+<ul><li><b>روش دستی:</b> لینک یک API را باز کنید، کل JSON را کپی و در کادر جای‌گذاری کنید.</li><li><b>وارد کردن فایل:</b> با دکمهٔ فلش رو به بالا، فایل JSON ساخت <a href="#own">usque</a> را انتخاب کنید.</li><li><b>جزئیات کلید:</b> مقادیر کلید را ببینید یا دستی وارد کنید.</li><li><b>سطل زباله:</b> کلید را از صفحه پاک می‌کند.</li></ul>
 <p>صفحه کلید را ذخیره نمی‌کند. اگر صفحه را تازه کنید باید دوباره بسازید یا وارد کنید.</p></div>
 <div class="en" lang="en" dir="ltr"><h2>Key</h2>
 <p>Keys come from four public APIs. If one fails, the next is tried.</p>
-<ul><li><b>Manual option:</b> open an API link, copy the whole JSON and paste it into the box.</li><li><b>Import:</b> use the upward arrow button to load a JSON file made with <a href="https://github.com/Diniboy1123/usque">usque</a>.</li><li><b>Key details:</b> view the key values or enter them by hand.</li><li><b>Trash:</b> clears the key from the page.</li></ul>
+<ul><li><b>Manual option:</b> open an API link, copy the whole JSON and paste it into the box.</li><li><b>Import:</b> use the upward arrow button to load a JSON file made with <a href="#own">usque</a>.</li><li><b>Key details:</b> view the key values or enter them by hand.</li><li><b>Trash:</b> clears the key from the page.</li></ul>
 <p>The page does not save your key. After a reload, generate or import it again.</p></div>
+</section>
+<section id="own">
+<div class="fa" lang="fa" dir="rtl"><h2>کلید خصوصی خودتان را بسازید</h2>
+<p>با <a href="https://github.com/Diniboy1123/usque">usque</a> کلید روی دستگاه خودتان ساخته می‌شود و از APIهای شخص ثالث استفاده نمی‌کنید. usque ابزاری غیررسمی است و ربطی به Cloudflare ندارد.</p>
+<p class="warn"><b>هشدار:</b> فایل <code>config.json</code> کلید خصوصی و توکن دسترسی اکانت شما را دارد. آن را برای کسی نفرستید، جایی آپلود نکنید و در اسکرین‌شات نشان ندهید.</p>
+<ol><li>از <a href="https://github.com/Diniboy1123/usque/releases/latest">صفحهٔ دانلود usque</a> فایل zip مناسب را بگیرید. نام آن به این‌ها ختم می‌شود:<ul><li>ویندوز: <code>windows_amd64.zip</code></li><li>مک: <code>darwin_arm64.zip</code> (تراشهٔ Apple) یا <code>darwin_amd64.zip</code> (اینتل)</li><li>لینوکس: <code>linux_amd64.zip</code></li><li>اندروید (با Termux): <code>android_arm64.zip</code></li></ul></li>
+<li>فایل را از حالت فشرده خارج کنید و <code>usque register</code> را اجرا کنید (دستورها پایین‌تر).</li>
+<li>برنامه می‌پرسد شرایط استفادهٔ Cloudflare را می‌پذیرید یا نه. اگر موافقید <code>y</code> را بزنید. پیام <code>Successful registration</code> یعنی <code>config.json</code> در همان پوشه ساخته شده است.</li>
+<li>در <a href="./?lang=fa">صفحهٔ اصلی</a> دکمهٔ وارد کردن فایل (فلش رو به بالا) را بزنید و <code>config.json</code> را انتخاب کنید.</li></ol>
+<p><b>ویندوز:</b> پوشهٔ استخراج‌شده را باز کنید، در نوار آدرس <code>powershell</code> بنویسید، Enter بزنید و اجرا کنید:</p><pre>.\usque.exe register</pre>
+<p><b>مک و لینوکس:</b> در ترمینال به پوشهٔ استخراج‌شده بروید:</p><pre>chmod +x usque
+./usque register</pre>
+<p>اگر مک اجازهٔ اجرا نداد:</p><pre>xattr -d com.apple.quarantine usque</pre>
+<p><b>اندروید:</b> فایل zip را در پوشهٔ Download نگه دارید و در Termux خط‌ها را یکی‌یکی اجرا کنید:</p><pre>pkg install unzip
+termux-setup-storage
+unzip ~/storage/downloads/usque_*_android_arm64.zip -d ~/usque
+cd ~/usque
+./usque register
+cp config.json ~/storage/downloads/usque-config.json</pre>
+<p>سپس <code>usque-config.json</code> را از Download وارد کنید و بعد آن را پاک کنید.</p>
+<p>اگر ثبت‌نام خطا داد، چند دقیقه بعد دوباره امتحان کنید. برای iOS نسخهٔ آماده‌ای نیست؛ فایل را روی دستگاه دیگری بسازید.</p></div>
+<div class="en" lang="en" dir="ltr"><h2>Make your own private key</h2>
+<p>With <a href="https://github.com/Diniboy1123/usque">usque</a> the key is made on your own device, without the third-party APIs. usque is an unofficial tool, not affiliated with Cloudflare.</p>
+<p class="warn"><b>Warning:</b> <code>config.json</code> holds your private key and your account access token. Do not send it to anyone, upload it anywhere or show it in screenshots.</p>
+<ol><li>Get the zip for your system from the <a href="https://github.com/Diniboy1123/usque/releases/latest">usque download page</a>. Its name ends with:<ul><li>Windows: <code>windows_amd64.zip</code></li><li>macOS: <code>darwin_arm64.zip</code> (Apple chip) or <code>darwin_amd64.zip</code> (Intel)</li><li>Linux: <code>linux_amd64.zip</code></li><li>Android (with Termux): <code>android_arm64.zip</code></li></ul></li>
+<li>Extract it and run <code>usque register</code> (commands below).</li>
+<li>It asks whether you accept Cloudflare's Terms of Service. Type <code>y</code> if you agree. <code>Successful registration</code> means <code>config.json</code> was created in the same folder.</li>
+<li>On the <a href="./?lang=en">main page</a>, press the import button (upward arrow) and choose <code>config.json</code>.</li></ol>
+<p><b>Windows:</b> open the extracted folder, type <code>powershell</code> in the address bar, press Enter and run:</p><pre>.\usque.exe register</pre>
+<p><b>macOS and Linux:</b> in a terminal, go to the extracted folder:</p><pre>chmod +x usque
+./usque register</pre>
+<p>If macOS refuses to run it:</p><pre>xattr -d com.apple.quarantine usque</pre>
+<p><b>Android:</b> keep the zip in Download and run these in Termux one line at a time:</p><pre>pkg install unzip
+termux-setup-storage
+unzip ~/storage/downloads/usque_*_android_arm64.zip -d ~/usque
+cd ~/usque
+./usque register
+cp config.json ~/storage/downloads/usque-config.json</pre>
+<p>Then import <code>usque-config.json</code> from Download, and delete it afterwards.</p>
+<p>If registration fails, wait a few minutes and try again. There is no ready build for iOS; make the file on another device.</p></div>
 </section>
 <section id="clients">
 <div class="fa" lang="fa" dir="rtl"><h2>برنامه‌ها</h2>
@@ -104,9 +145,9 @@ H2 | Official | 162.159.198.33 | 8095 | MASQUE Nav</pre>
 </section>
 <section id="safety">
 <div class="fa" lang="fa" dir="rtl"><h2>امنیت</h2>
-<ul><li>گردانندهٔ APIهای ساخت کلید می‌تواند کلید شما را ببیند. برای کنترل کامل از usque استفاده کنید.</li><li>کلید خصوصی و کانفیگ‌ها را منتشر نکنید و در اسکرین‌شات بپوشانید.</li><li>پروکسی‌ها در کانفیگ موبایل و Clash فقط روی همین دستگاه باز می‌شوند.</li></ul></div>
+<ul><li>گردانندهٔ APIهای ساخت کلید می‌تواند کلید شما را ببیند. برای کنترل کامل <a href="#own">کلید خودتان را با usque بسازید</a>.</li><li>کلید خصوصی و کانفیگ‌ها را منتشر نکنید و در اسکرین‌شات بپوشانید.</li><li>پروکسی‌ها در کانفیگ موبایل و Clash فقط روی همین دستگاه باز می‌شوند.</li></ul></div>
 <div class="en" lang="en" dir="ltr"><h2>Security</h2>
-<ul><li>The operators of the key APIs can see your key. Use usque for full control.</li><li>Do not publish your private key or configs, and hide them in screenshots.</li><li>Proxies in the mobile and Clash configs listen on this device only.</li></ul></div>
+<ul><li>The operators of the key APIs can see your key. <a href="#own">Make your own key with usque</a> for full control.</li><li>Do not publish your private key or configs, and hide them in screenshots.</li><li>Proxies in the mobile and Clash configs listen on this device only.</li></ul></div>
 </section>
 </main>
 <script>

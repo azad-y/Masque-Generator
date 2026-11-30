@@ -156,6 +156,7 @@ input,textarea,pre{direction:ltr;text-align:left}
       <input type="file" id="fileInput" accept=".json,application/json" hidden>
     </div>
     <div class="status" id="keyStatus">No key yet. Generate one or import a usque JSON file.</div>
+    <p class="hint"><a id="ownKeyLink" href="guide.html#own" target="_blank" rel="noopener">Make your own key with usque</a></p>
     <div class="apis" id="apiChips" aria-label="API pool"></div>
     <details class="more">
       <summary>Key details</summary>
@@ -1799,6 +1800,7 @@ __NODES__
     "Guide": "راهنما",
     "Get a key": "دریافت کلید",
     "Generate key": "ساخت کلید",
+    "Make your own key with usque": "کلید خودتان را با usque بسازید",
     "Import usque JSON": "وارد کردن فایل JSON ساخت usque",
     "Clear": "پاک کردن",
     "No key yet. Generate one or import a usque JSON file.": "هنوز کلیدی ندارید. یکی بسازید یا فایل JSON ساخت usque را وارد کنید.",
@@ -1963,6 +1965,7 @@ __NODES__
     document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
     button.textContent = lang === "fa" ? "English" : "فارسی";
     document.getElementById("guideLink").href = "guide.html?lang=" + lang;
+    document.getElementById("ownKeyLink").href = "guide.html?lang=" + lang + "#own";
     document.title = lang === "fa" ? "سازندهٔ کانفیگ MASQUE" : "MASQUE Config Generator | WARP MASQUE to Xray";
     walk(document.body);
   }
